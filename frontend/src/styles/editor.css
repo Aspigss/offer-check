@@ -1,0 +1,37 @@
+.editor { width:min(100%,1190px); margin:auto }
+.editor-form { padding:clamp(25px,2.6vw,40px); margin-top:23px; display:grid; grid-template-columns:minmax(0,1fr); gap:21px }
+.metadata { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.65fr); gap:24px }
+.source-tabs { margin-top:10px; gap:clamp(25px,3vw,50px); border-bottom:1px solid var(--line); min-height:57px }
+.source-tabs button { font-size:18px; padding-inline:8px }
+.source-tabs button svg { width:17px; height:17px; color:#17a669; stroke-width:2.6 }
+.source-tabs .small { align-self:center; margin-left:auto }
+.paper-input { position:relative }
+.paper-input textarea { min-height:245px; padding:19px 21px 42px; line-height:1.9; font-size:17px }
+.char-count { position:absolute; right:17px; bottom:9px; background:#ffffffec; color:var(--muted); font-size:13px; padding:1px 7px; border-radius:5px }
+.editor-actions,.progress-msg { display:flex; align-items:center; gap:14px }
+.editor-actions .primary,.progress-msg button { margin-left:auto }
+.editor-hint { margin:16px 5px; font-size:14px; display:grid; gap:4px }
+.editor-hint p { color:#5c6c88; line-height:1.75 }
+.progress-msg { font-size:15px; background:#f2f6ff; border-radius:10px; color:#1756e2; padding:10px 13px }
+@media(max-width:760px) {
+  .editor-form { padding:19px 16px; margin-top:14px; gap:16px }
+  .metadata { grid-template-columns:1fr 1fr; gap:13px }
+  .metadata .field:first-child { grid-column:1/-1 }
+  .metadata input { height:43px }
+  .metadata .input-wrap svg { display:none }
+  .source-tabs { margin-top:0; gap:8px; justify-content:space-between; min-height:46px }
+  .source-tabs button { font-size:15px; padding-inline:1px; gap:2px }
+  .source-tabs button svg { position:absolute; width:12px; height:12px; top:0; right:-6px }
+  .source-tabs .small { display:none }
+  .paper-input textarea { padding:13px 12px 38px; font-size:16px; line-height:1.7; min-height:193px; height:28dvh }
+  .editor-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+  .editor-actions .btn { padding-inline:6px }
+  .editor-actions .primary { grid-column:1/-1; width:100% }
+  .editor-hint { margin-top:13px; font-size:13px }
+  .progress-msg { gap:7px; padding:7px 10px; font-size:13px }
+}
+@media(max-width:360px) {
+  .source-tabs button { font-size:14px }
+  .source-tabs { gap:3px }
+  .metadata { grid-template-columns:1fr }
+}

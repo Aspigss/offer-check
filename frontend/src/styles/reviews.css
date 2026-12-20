@@ -1,0 +1,58 @@
+.review-title { margin:7px 0 24px }
+.mobile-back { display:none }
+.no-requests { min-height:min(460px,62vh) }
+.inbox { display:grid; gap:var(--gap); grid-template-columns:minmax(315px,.78fr) minmax(0,1.6fr); align-items:start }
+.queue,.request-detail { padding:0 clamp(20px,2vw,32px) 25px }
+.queue { padding-inline:18px; display:flex; flex-direction:column; max-height:calc(100dvh - 222px); overflow:auto; min-height:345px }
+.queue .tabs { min-height:70px; gap:clamp(12px,1.5vw,24px); padding-inline:7px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:1; margin-bottom:12px }
+.queue .tabs button { font-weight:600; font-size:clamp(15px,1.15vw,18px); padding-inline:0 }
+.queue .tabs .dot { width:8px; height:8px }
+.queue-row { padding:18px 13px; margin-bottom:4px; text-align:left; display:flex; align-items:flex-start; gap:13px; color:#35415b; border-radius:10px; position:relative }
+.queue-row.active { background:#eaf1ff }
+.queue-row.active::before { content:""; position:absolute; left:-18px; top:6px; width:5px; height:calc(100% - 12px); background:var(--blue); border-radius:0 4px 4px 0 }
+.queue-row:hover:not(.active) { background:#f5f8ff }
+.queue-row > svg { margin-top:3px; color:#516587 }
+.queue-row.active > svg { color:var(--blue) }
+.queue-body { min-width:0; display:grid; flex:1; gap:6px }
+.queue-label { display:flex; justify-content:space-between; align-items:center; gap:12px }
+.queue-label strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:17px }
+.queue-label .pill { font-size:12px; min-height:23px; padding:2px 8px }
+.queue-question { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-size:15px }
+.queue-body small { color:var(--muted); font-size:13px }
+.request-detail { font-size:16px; display:grid; gap:20px; grid-template-columns:minmax(0,1fr) }
+.request-head,.review-role,.request-caption,.request-actions { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.request-head { min-height:70px; border-bottom:1px solid var(--line) }
+.request-head h2 { font-size:clamp(20px,1.6vw,24px); display:flex; align-items:center; gap:11px }
+.request-head h2 svg { color:#364c72; width:1.14em }
+.request-caption { color:var(--muted); font-size:14px; flex-wrap:wrap }
+.request-caption svg { margin-right:6px }
+.review-role { flex-wrap:wrap; overflow-wrap:anywhere }
+.shared-text { padding:19px 21px; border-radius:12px; background:#eff4ff }
+.shared-text h3,.teacher-reply h3 { font-size:16px; margin-bottom:7px }
+.shared-text h3:not(:first-child) { margin-top:16px }
+.shared-text p,.teacher-reply p { white-space:pre-line; line-height:1.8 }
+.teacher-reply p { margin-bottom:10px }
+.request-actions { flex-wrap:wrap }
+.request-detail form .request-actions { margin-top:20px; justify-content:flex-end }
+@media(max-width:960px) {
+  .inbox { gap:14px; grid-template-columns:286px minmax(0,1fr) }
+  .queue { padding-inline:11px }
+  .queue-row.active::before { left:-11px }
+  .queue .tabs { gap:10px }
+  .request-detail { padding-inline:18px }
+}
+@media(max-width:760px) {
+  .review-title { margin:1px 0 15px; gap:6px }
+  .inbox { display:block }
+  .review-title .mobile-back { display:flex; margin:5px 0 0 }
+  .reviews.showing .queue,.reviews:not(.showing) .request-detail,.inbox-placeholder { display:none }
+  .queue { max-height:none; min-height:unset; padding-bottom:7px }
+  .queue .tabs { min-height:58px; gap:24px; margin-bottom:7px }
+  .queue-row { padding:15px 12px }
+  .request-head { min-height:60px }
+  .request-head h2 { font-size:18px }
+  .request-detail { gap:16px; padding:0 16px 20px; font-size:15px }
+  .request-caption { gap:6px; font-size:13px }
+  .shared-text { padding:15px }
+  .request-actions .btn.primary { width:100% }
+}

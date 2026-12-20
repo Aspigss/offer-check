@@ -12,7 +12,7 @@ class ReviewStore {
     record Response(String reply) {}
     record Review(long id, Long offerId, String position, String company, int version,
                   String excerpt, String question, long submittedAt, String reply, Long repliedAt, Long readAt) {}
-    record Signals(long pending, long unread, long newestId, long latestReply) {}
+    record Signals(long pending, long unread, long newestId, long latestReply, long total) {}
 
     private static final Pattern EMAIL = Pattern.compile("(?i)(?<![\\w._%+-])[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,100}\\.[a-z]{2,20}");
     private static final Pattern ID_CARD = Pattern.compile("(?<!\\d)\\d{17}[0-9xX](?!\\d)");
@@ -61,10 +61,10 @@ class ReviewStore {
         String query = """
             SELECT COALESCE(SUM(r.replied_at IS NULL),0) AS pending,
             COALESCE(SUM(r.replied_at IS NOT NULL AND r.read_at IS NULL),0) AS unread,
-            COALESCE(MAX(r.id),0) AS newest, COALESCE(MAX(r.replied_at),0) AS latest FROM reviews r
+            COALESCE(MAX(r.id),0) AS newest, COALESCE(MAX(r.replied_at),0) AS latest, COUNT(*) AS total FROM reviews r
             """ + (student ? " JOIN offers o ON o.id=r.offer_id WHERE o.owner_id=?" : "");
         return jdbc.queryForObject(query, (rs, i) -> new Signals(rs.getLong(1), student ? rs.getLong(2) : 0,
-            rs.getLong(3), rs.getLong(4)), student ? new Object[]{actor.id()} : new Object[0]);
+            rs.getLong(3), rs.getLong(4), rs.getLong(5)), student ? new Object[]{actor.id()} : new Object[0]);
     }
 
     @Transactional

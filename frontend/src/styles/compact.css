@@ -1,0 +1,33 @@
+/* Keep comparison and questions together on shorter laptop screens. */
+@media (min-width:961px) and (max-height:880px) {
+  .nav-wrap { min-height:62px }
+  .wordmark { font-size:23px }
+  .avatar { height:36px; width:36px }
+  .main { padding-block:17px 36px }
+  .back { min-height:27px; margin-bottom:10px; font-size:14px }
+  .report-heading { margin-bottom:18px }
+  .report-heading h1,.editor h1,.review-title h1 { font-size:29px }
+  .report-meta { margin-top:5px; font-size:15px }
+  .report-actions .btn { min-height:45px; padding-inline:23px; font-size:16px }
+  .hero-strip { min-height:128px; padding:19px 29px }
+  .summary-strip { margin-bottom:17px }
+  .summary-strip h2,.home .hero-strip h1 { font-size:27px }
+  .summary-strip .group-counts { margin-top:12px; gap:34px }
+  .summary-strip .group-counts li { font-size:16px; gap:9px }
+  .comparison .compare-title,.comparison .evidence-head { min-height:57px }
+  .comparison .compare-title h2,.comparison .evidence-head h2 { font-size:21px }
+  .comparison .tabs button { font-size:16px }
+  .comparison .comparison-grid { min-height:46px; padding-block:9px; font-size:16px }
+  .comparison .compare-panel { padding-bottom:11px }
+  .comparison .evidence { font-size:15px }
+  .comparison .evidence > h3 { font-size:18px; margin:12px 0 15px }
+  .comparison .citations { gap:10px }
+  .comparison .follow-up { margin-top:14px; padding-top:12px }
+  .comparison .question-title { margin-bottom:5px }
+  .comparison .question-title h3 { font-size:18px }
+  .comparison .record-btn { margin-top:15px; min-height:42px }
+  .editor .editor-form { margin-top:16px; padding:23px 29px; gap:16px }
+  .editor .source-tabs { margin-top:0; min-height:45px }
+  .editor .paper-input textarea { height:clamp(180px,29dvh,265px); min-height:175px }
+  .login-main.main { min-height:calc(100dvh - 63px); padding-block:30px }
+}
