@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: offer-check
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/offer_check?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8}
+    username: ${DB_USER:offer_check}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 8
+      connection-timeout: 8000
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+server:
+  address: ${APP_BIND:127.0.0.1}
+  port: ${APP_PORT:18200}
+  error:
+    include-message: never
+    include-stacktrace: never
+  compression:
+    enabled: true
+    mime-types: application/json,application/javascript,text/javascript,text/html,text/css,image/svg+xml
+  tomcat:
+    max-swallow-size: 1MB
+offer:
+  demo: ${APP_DEMO:false}
+  registration: ${APP_REGISTRATION:true}
+  reviewer-login: ${REVIEWER_LOGIN:mentor}
+  reviewer-password: ${REVIEWER_PASSWORD:}
