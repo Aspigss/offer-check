@@ -17,7 +17,7 @@ final class EvidenceExtractor {
     private static final String PRICE = "(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,8})(?:\\.[0-9]{1,2})?\\s*[kK千万元]?\\s*元?";
     private static final String AMOUNT = "(?<amt>" + PRICE + ")";
     private static final String JOIN = "\\s*(?:(?:为|是|约定为|人民币|税前|:|￥|¥|RMB|每月|每个月|\\(税前\\))\\s*){0,5}";
-    private static final String BASE = "(?:无责底薪|固定底薪|底薪|基本工资|基本月薪|固定工资|固定薪资|固定月薪|月固定薪资|月固定工资|保底工资|基本薪资)";
+    private static final String BASE = "(?:无责底薪|固定底薪|底薪|基本工资|基本月薪|固定工资|固定薪资|固定月薪|月固定薪资|月固定工资|保底工资|基本薪资|月薪)";
     private static final Pattern SALARY = Pattern.compile(BASE + JOIN + AMOUNT, IGNORE_CASE);
     private static final Pattern REVERSED = Pattern.compile("(?<![\\d.])" + AMOUNT + "\\s*(?:的)?(?:固定底薪|底薪|基本工资|固定月薪)", IGNORE_CASE);
     private static final Pattern GENERAL = Pattern.compile(BASE + "|综合月薪|综合薪资|月薪|年薪|薪资范围|薪酬范围|[0-9.]+\\s*[kK千万元]?\\s*[-~–—至到]\\s*[0-9.]+\\s*[kK千万]");
