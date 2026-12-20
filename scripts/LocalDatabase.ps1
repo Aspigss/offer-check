@@ -36,25 +36,33 @@ function Read-LocalSettings {
 }
 
 function Test-LocalDb {
-    if (!(Test-Path -LiteralPath (Join-Path $state 'mysql.pid'))) { return $false }
-    $mysqlPid = Get-Content -LiteralPath (Join-Path $state 'mysql.pid') -TotalCount 1
+    if (!(Test-Path -LiteralPath $settingsFile)) { return $false }
+    $tag = (Read-LocalSettings).instance
+    if (!$tag -or $tag -notmatch '^[a-f0-9]{32}$') { return $false }
+    $pidPath = Join-Path $state "oc-$tag.pid"
+    if (!(Test-Path -LiteralPath $pidPath)) { return $false }
+    $mysqlPid = Get-Content -LiteralPath $pidPath -TotalCount 1
     if ($mysqlPid -notmatch '^\d+$') { return $false }
     $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $mysqlPid" -ErrorAction SilentlyContinue
-    return ($proc.Name -eq 'mysqld.exe' -and $proc.CommandLine.Contains($instance) -and (Test-LoopbackPort $mysqlPort))
+    return ($proc.Name -eq 'mysqld.exe' -and $proc.CommandLine.Contains("--pid-file=../oc-$tag.pid") -and (Test-LoopbackPort $mysqlPort))
 }
 
 function Start-LocalDb {
     if (Test-LocalDb) { return }
     if (Test-LoopbackPort $mysqlPort) { throw "Local port $mysqlPort is in use. No other database was changed." }
     $mysql = Find-MySqlProgram mysqld
-    $homeDir = Split-Path -Parent (Split-Path -Parent $mysql)
     $log = Join-Path $state 'mysql.log'
     $bootstrap = Join-Path $state 'init-local.sql'
-    if (!(Test-Path -LiteralPath $state)) { New-Item -ItemType Directory -Path $state | Out-Null }
-    $params = @('--no-defaults', "--basedir=""$homeDir""", "--datadir=""$instance""", "--log-error=""$log""")
+    if (!(Test-Path -LiteralPath $state)) {
+        $localDir = New-Item -ItemType Directory -Path $state
+        $localDir.Attributes = $localDir.Attributes -bor [IO.FileAttributes]::Hidden
+    }
+    # Resolve paths from the process working directory. Windows MySQL's restart
+    # monitor can lose Chinese characters when forwarding absolute arguments.
+    $params = @('--no-defaults', '--datadir=.', '--log-error=../mysql.log')
     if (!(Test-Path -LiteralPath $settingsFile)) {
         if (Test-Path -LiteralPath $instance) { throw 'Unrecognized data directory. Preserve it and use a fresh demo directory.' }
-        $cfg = @{ app = New-RandomLocalPassword; admin = New-RandomLocalPassword }
+        $cfg = @{ app = New-RandomLocalPassword; admin = New-RandomLocalPassword; instance = [guid]::NewGuid().ToString('N') }
         $cfg | ConvertTo-Json | Set-Content -LiteralPath $settingsFile -Encoding ASCII
         $sql = @(
             "ALTER USER 'root'@'localhost' IDENTIFIED BY '$($cfg.admin)';",
@@ -64,17 +72,24 @@ function Start-LocalDb {
         )
         $sql | Set-Content -LiteralPath $bootstrap -Encoding ASCII
     }
+    $cfg = Read-LocalSettings
+    if (!$cfg.instance) {
+        $cfg | Add-Member -NotePropertyName instance -NotePropertyValue ([guid]::NewGuid().ToString('N'))
+        $cfg | ConvertTo-Json | Set-Content -LiteralPath $settingsFile -Encoding ASCII
+    }
+    if ($cfg.instance -notmatch '^[a-f0-9]{32}$') { throw 'Invalid instance identifier.' }
     if (!(Test-Path -LiteralPath (Join-Path $instance 'mysql'))) {
         if (!(Test-Path -LiteralPath $bootstrap)) { throw 'Database files are missing. Do not modify the existing data directory.' }
         Write-Host 'Initializing a local MySQL sandbox (first run only)...'
-        $created = Start-Process -FilePath $mysql -ArgumentList ($params + '--initialize-insecure') -WindowStyle Hidden -PassThru -Wait
+        if (!(Test-Path -LiteralPath $instance)) { New-Item -ItemType Directory -Path $instance | Out-Null }
+        $created = Start-Process -FilePath $mysql -ArgumentList ($params + '--initialize-insecure') -WorkingDirectory $instance -WindowStyle Hidden -PassThru -Wait
         if ($created.ExitCode -ne 0) { throw "Failed to initialize MySQL. Check $log." }
     }
     $params += @("--port=$mysqlPort", '--bind-address=127.0.0.1', '--mysqlx=OFF', '--skip-log-bin',
         '--innodb-buffer-pool-size=64M', '--performance-schema=OFF', '--max-connections=32',
-        "--pid-file=""$(Join-Path $state 'mysql.pid')""")
-    if (Test-Path -LiteralPath $bootstrap) { $params += "--init-file=""$bootstrap""" }
-    $dbProcess = Start-Process -FilePath $mysql -ArgumentList $params -WindowStyle Hidden -PassThru
+        "--pid-file=../oc-$($cfg.instance).pid")
+    if (Test-Path -LiteralPath $bootstrap) { $params += '--init-file=../init-local.sql' }
+    $dbProcess = Start-Process -FilePath $mysql -ArgumentList $params -WorkingDirectory $instance -WindowStyle Hidden -PassThru
     for ($i=0; $i -lt 100; $i++) {
         Start-Sleep -Milliseconds 400
         if ($dbProcess.HasExited) { throw "MySQL exited. Check $log." }
@@ -82,12 +97,14 @@ function Start-LocalDb {
             if (!(Test-LocalDb)) { throw 'Instance identity check failed.' }
             $cfg = Read-LocalSettings
             $checkFile = Join-Path $state 'verify.cnf'
+            Push-Location -LiteralPath $state
             try {
                 @('[client]', 'user=offer_check', "password=$($cfg.app)") | Set-Content -LiteralPath $checkFile -Encoding ASCII
                 $client = Find-MySqlProgram mysql
-                & $client "--defaults-file=$checkFile" --protocol=tcp --host=127.0.0.1 "--port=$mysqlPort" --database=offer_check --execute="SELECT 1" | Out-Null
+                & $client '--defaults-file=verify.cnf' --protocol=tcp --host=127.0.0.1 "--port=$mysqlPort" --database=offer_check --execute="SELECT 1" | Out-Null
                 if ($LASTEXITCODE -ne 0) { throw "MySQL startup check failed. Check $log." }
             } finally {
+                Pop-Location
                 if (Test-Path -LiteralPath $checkFile) { Remove-Item -LiteralPath $checkFile }
             }
             if (Test-Path -LiteralPath $bootstrap) { Remove-Item -LiteralPath $bootstrap }
@@ -115,11 +132,13 @@ function Stop-LocalDb {
     $admin = Find-MySqlProgram mysqladmin
     $cfg = Read-LocalSettings
     $config = Join-Path $state 'shutdown.cnf'
+    Push-Location -LiteralPath $state
     try {
         @('[client]', 'user=root', "password=$($cfg.admin)") | Set-Content -LiteralPath $config -Encoding ASCII
-        & $admin "--defaults-file=$config" --protocol=tcp --host=127.0.0.1 "--port=$mysqlPort" shutdown
+        & $admin '--defaults-file=shutdown.cnf' --protocol=tcp --host=127.0.0.1 "--port=$mysqlPort" shutdown
         if ($LASTEXITCODE -ne 0) { throw 'Could not shut down the demo database.' }
     } finally {
+        Pop-Location
         if (Test-Path -LiteralPath $config) { Remove-Item -LiteralPath $config }
     }
 }
