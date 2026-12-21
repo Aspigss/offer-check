@@ -27,8 +27,9 @@ final class EvidenceExtractor {
     private static final Pattern RANGE = Pattern.compile("^\\s*(?:[-~–—至到]|起步|起薪|起[，。]|以上|左右|上下|不等|以内|以下|或\\s*\\d|\\d)");
     private static final Pattern WRONG_UNIT = Pattern.compile("^\\s*(?:/|每)(?:日|天|小时|时|年|周)");
     private static final Pattern NEGATED = Pattern.compile("(?:并非|不是|不再是|不含|不存在|不保证|没有|不提供|取消|无|并不|非)\\s*$");
-    private static final Pattern FEE = Pattern.compile("培训贷款|培训贷|培训费用?|培训押金|入职押金|入职费用?|履约金|风险金|保证金|工服费|服装费|材料费|报名费|建档费|押金|体检费|自费培训|付费培训|中介费|入职前(?:需|需要|必须|要|先行|先)?缴费|先(?:行)?(?:交钱|付费|缴费|垫付)|办理贷款|分期学费|学费分期|岗位费|考证费");
-    private static final Pattern NO_FEE_BEFORE = Pattern.compile("(?:不用|不必|无需|没有|不需要|无须|不收|不会收|不向|不要求|不得|严禁|禁止|无需个人|免收|免交|免除|无|免|杜绝|不涉及|切勿|谨防|拒绝|不办理)[^，,。!！?？;；\\n]{0,16}$");
+    private static final Pattern FEE = Pattern.compile("培训贷款|培训贷|培训费用?|培训押金|入职押金|入职费用?|履约金|风险金|保证金|工服费|服装费|材料费|报名费|建档费|押金|体检费|自费培训|付费培训|中介费|入职前(?:需|需要|必须|要|先行|先)?缴费|先(?:行)?(?:交钱|付费|缴费|垫付)|办理?贷款|课程费|分期学费|学费分期|岗位费|考证费");
+    private static final Pattern NO_FEE_BEFORE = Pattern.compile("(?:不用|不必|无需|没有(?!经验|基础|工作)|不需要|无须|不收|不会收|不向|不要求|不得|严禁|禁止|无需个人|免收|免交|免除|免缴|杜绝|不涉及|切勿|谨防|拒绝|不办理)[^，,。!！?？;；\\n]{0,16}$|(?:无|免)\\s*$");
+    private static final Pattern PERSONAL_ADVANCE = Pattern.compile("(?:个人|自己|自行|本人|员工|学员|应聘者|求职者|候选人)[^。！？!?;；,\\n]{0,6}垫(?:付|资)");
     private static final Pattern NO_FEE_AFTER = Pattern.compile("^\\s*(?:全免|全部减免|免收|为?\\s*0\\s*元|(?:全部|均)?由?(?:我司|本公司|公司|单位|企业|用人单位|雇主)(?:统一|全额|全部)?(?:承担|支付|负责|负担)|无需(?:支付|缴纳)|不用交|不收取|不需要交)");
     private static final Pattern EMPLOYER_PAYS = Pattern.compile("(?:公司|单位|企业|用人单位|雇主|我司)(?:全额|统一|全部)?(?:承担|支付|负担)\\s*$");
     private static final Pattern PRICE_AFTER = Pattern.compile("^" + JOIN + AMOUNT);
@@ -122,6 +123,16 @@ final class EvidenceExtractor {
 
     static String format(int value) { return String.format(Locale.ROOT, "%,d", value); }
 
+    private static boolean requiresAdvance(String suffix) {
+        Matcher advance = PERSONAL_ADVANCE.matcher(suffix);
+        while (advance.find()) {
+            // A company may cover the final cost yet still require a personal advance.
+            String beforeAdvance = suffix.substring(0, advance.end() - 2);
+            if (!NO_FEE_BEFORE.matcher(beforeAdvance).find()) return true;
+        }
+        return false;
+    }
+
     private void fees() {
         Matcher fee = FEE.matcher(text);
         while (fee.find()) {
@@ -131,7 +142,7 @@ final class EvidenceExtractor {
             String suffix = after(fee.end(), 38);
             boolean free = NO_FEE_AFTER.matcher(suffix).find() || EMPLOYER_PAYS.matcher(prefix).find()
                 || NO_FEE_BEFORE.matcher(prefix).find();
-            if (free && (suffix.matches("(?s)^.{0,12}(个人|自己|自行).{0,5}垫付.*") || prefix.endsWith("先垫付"))) free = false;
+            if (free && requiresAdvance(suffix)) free = false;
             if (free) {
                 if (!hits.containsKey(Term.FEE)) put(Term.FEE, "无须缴费", fee.start(), fee.end(), null, false, false);
                 continue;
