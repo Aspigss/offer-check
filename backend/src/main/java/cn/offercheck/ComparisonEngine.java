@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 @Service
 class ComparisonEngine {
     private static final String[] SOURCE = {"招聘广告", "HR 沟通", "录用通知"};
-    record Evidence(String value, String quote, String highlight) {}
+    record Evidence(String value, String quote, String highlight, int offset, String caveat) {}
     record Item(String key, String label, String status, String summary, String question, List<Evidence> evidence) {
         boolean needsAction() { return !status.equals("SAME"); }
     }
@@ -33,29 +33,42 @@ class ComparisonEngine {
         List<Integer> known = new ArrayList<>();
         List<Evidence> evidence = new ArrayList<>();
         boolean mentioned = false, ambiguous = false, fee = false;
+        String caveat = "";
+        String distinction = "";
         for (int i = 0; i < hits.length; i++) {
             Hit h = hits[i];
             if (h == null) {
-                evidence.add(new Evidence("未提及", "", ""));
+                evidence.add(new Evidence("未提及", "", "", -1, ""));
                 continue;
             }
             mentioned = true;
             fee |= h.fee();
             ambiguous |= h.uncertain() && !h.value().equals("未明确");
-            if (!h.uncertain()) known.add(i);
-            evidence.add(new Evidence(h.value(), h.quote(), h.highlight()));
+            if (!h.context().caveat().isEmpty()) caveat = h.context().caveat();
+            if (!h.uncertain()) {
+                if (term.money() && !known.isEmpty() && distinction.isEmpty()) {
+                    distinction = hits[known.get(0)].context().distinction(h.context());
+                }
+                known.add(i);
+            }
+            evidence.add(new Evidence(h.value(), h.quote(), h.highlight(), h.offset(), h.context().caveat()));
         }
         if (!mentioned) return null;
         String status;
         String summary;
         String question = "您好，想进一步确认，" + term.ask;
-        if (term == Term.FEE) {
+        if (!distinction.isEmpty()) {
+            status = "MISSING";
+            summary = distinction + "暂不计算差额。";
+            question = "您好，请问能否按试用期和转正后分别列出薪资，注明税前或税后、固定部分与浮动部分？";
+        } else if (term == Term.FEE && (fee || !ambiguous)) {
             status = fee ? "FEE" : "SAME";
             summary = fee ? "发现涉及个人付费或贷款的表述，请在付款前核实。"
                           : "识别到免交或由单位承担费用的表述，请留存原文。";
         } else if (ambiguous) {
             status = "MISSING";
-            summary = "同一份材料中有多种表述或附加条件，请先确认适用情形。";
+            summary = caveat.isEmpty() ? "同一份材料中有多种表述或附加条件，请先确认适用情形。"
+                : "识别到" + caveat + "，暂不作为明确承诺对比。";
         } else {
             int last = known.isEmpty() ? -1 : known.get(known.size() - 1);
             int previous = -1;
