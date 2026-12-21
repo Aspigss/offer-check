@@ -25,4 +25,5 @@
 **/test-results/
 **/playwright-report/
 frontend/public/readers/
+deploy/backups/
 **/*.zip

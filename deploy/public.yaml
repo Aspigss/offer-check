@@ -1,0 +1,21 @@
+# Use only after configuring DNS, firewall and DOMAIN on a public server.
+services:
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DOMAIN: "${DOMAIN:?Set a real domain in .env before enabling HTTPS}"
+    ports:
+      - "80:80"
+      - "443:443"
+    networks: [web]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  caddy-data:
+  caddy-config:

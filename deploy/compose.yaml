@@ -1,0 +1,73 @@
+name: offer-check
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: offer_check
+      MYSQL_USER: offer_check
+      MYSQL_PASSWORD: "${DB_PASSWORD:?Run sh init.sh first}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?Run sh init.sh first}"
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --max-connections=80
+      - --innodb-buffer-pool-size=96M
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=tcp -h 127.0.0.1 -u offer_check -D offer_check -Nse 'SELECT 1' | grep -q 1"]
+      interval: 5s
+      timeout: 4s
+      start_period: 40s
+      retries: 28
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [private]
+
+  app:
+    image: eclipse-temurin:17-jre-alpine
+    user: "10001:10001"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_BIND: 0.0.0.0
+      APP_PORT: 8080
+      APP_DEMO: "false"
+      APP_REGISTRATION: "${APP_REGISTRATION:-true}"
+      DB_USER: offer_check
+      DB_PASSWORD: "${DB_PASSWORD:?Run sh init.sh first}"
+      DB_URL: "jdbc:mysql://db:3306/offer_check?sslMode=REQUIRED&characterEncoding=UTF-8&connectionTimeZone=Asia/Shanghai"
+      REVIEWER_LOGIN: "${REVIEWER_LOGIN:-mentor}"
+      REVIEWER_PASSWORD: "${REVIEWER_PASSWORD:?Run sh init.sh first}"
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      TZ: Asia/Shanghai
+    working_dir: /opt/app
+    entrypoint: ["java","-Xms64m","-Xmx384m","-Dfile.encoding=UTF-8","-jar","/opt/app/offer-check.jar"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=96m
+    volumes:
+      - type: bind
+        source: ./offer-check.jar
+        target: /opt/app/offer-check.jar
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:${WEB_PORT:-18201}:8080"
+    networks: [private, web]
+    healthcheck:
+      test: ["CMD","wget","-q","-T","4","-O","/dev/null","http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      timeout: 6s
+      start_period: 25s
+      retries: 18
+
+volumes:
+  mysql-data:
+networks:
+  private:
+    internal: true
+  web:
