@@ -30,6 +30,7 @@
 .comparison-line.selected { border-color:transparent }
 .comparison-line:active { transform:none!important }
 .comparison-line:last-child { border-bottom:0 }
+.compare-panel .question-list { margin-top:15px; min-height:46px }
 .comparison-label { align-items:center; display:flex; gap:clamp(9px,.95vw,15px); color:var(--ink); font-weight:650; padding-left:6px }
 .comparison-label small { display:block; font-size:12px; color:var(--green); font-weight:600 }
 .comparison-label .dot { width:.88em; height:.88em }

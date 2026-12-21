@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Building2, Check, ChevronLeft, ChevronRight, FileSearch, Mail, Pencil, Printer, Send, Trash2 } from '@lucide/vue'
+import { Building2, Check, ChevronLeft, ChevronRight, FileSearch, ListChecks, Mail, Pencil, Printer, Send, Trash2 } from '@lucide/vue'
 import { account, api, config, notify, problem, signals, syncSignals } from '../api'
 import { dateText } from '../format'
 import { labels, sources, type Report, type Item } from '../types'
@@ -9,6 +9,7 @@ import Sheet from '../components/Sheet.vue'
 import EvidencePane from '../components/EvidencePane.vue'
 import PrintReport from '../components/PrintReport.vue'
 import ShareReview from '../components/ShareReview.vue'
+import QuestionList from '../components/QuestionList.vue'
 import '../styles/report.css'
 
 const id = Number(useRoute().params.id)
@@ -18,7 +19,7 @@ const report = ref<Report>()
 const loadError = ref('')
 const error = ref('')
 const busy = ref(false)
-const panel = ref<''|'note'|'detail'|'remove'|'share'|'reopen'>('')
+const panel = ref<''|'note'|'detail'|'remove'|'share'|'reopen'|'questions'>('')
 const selected = ref('')
 const onlyOpen = ref(false)
 const note = ref('')
@@ -161,6 +162,9 @@ function print() { window.print() }
               <ChevronRight class="line-chevron" />
             </button>
           </template>
+          <button v-if="todo.length" type="button" class="btn subtle full question-list" @click="panel = 'questions'">
+            <ListChecks />整理追问清单
+          </button>
         </section>
         <aside v-if="current" class="panel inspector" aria-live="polite">
           <EvidencePane :key="current.key" :item="current" :offer="details" :confirmation="confirmation" @record="record" @reopen="panel = 'reopen'" />
@@ -179,6 +183,7 @@ function print() { window.print() }
       </div>
     </section>
     <PrintReport :report="report" />
+    <QuestionList v-if="panel === 'questions'" :items="todo" @close="dismiss" />
     <Sheet v-if="panel === 'detail' && current" :title="current.label" @close="dismiss">
       <EvidencePane mobile :item="current" :offer="details" :confirmation="confirmation" @record="record" @reopen="panel='reopen'" />
     </Sheet>

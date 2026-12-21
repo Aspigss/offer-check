@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node browser.mjs"
+    "test": "node browser.mjs && node import.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1"
