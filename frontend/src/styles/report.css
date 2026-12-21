@@ -47,6 +47,12 @@
 .citation { display:grid; grid-template-columns:1.36em minmax(0,1fr); gap:13px }
 .citation > svg { color:#4c5d7b; margin-top:4px }
 .citation h4 { font-weight:630 }
+.citation-top { display:flex; align-items:center; gap:7px; justify-content:space-between }
+.locate { display:inline-flex; align-items:center; color:#506589; gap:5px; font-size:14px; padding:4px 0; min-height:28px }
+.locate:hover { color:var(--blue); text-decoration:underline; text-underline-offset:4px }
+.context-warning { display:block; color:#956320; font-size:14px; margin-top:4px }
+.source-text { line-height:1.95; font-size:16px; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--line); padding:16px 19px; border-radius:12px }
+.source-text mark { color:var(--ink); background:var(--marker); font-weight:700; border-radius:3px; box-shadow:0 0 0 2px var(--marker) }
 .citation p,.follow-up p,.extra-citation p,.confirmation-card p { white-space:pre-line; color:#1c2a41; line-height:1.72; overflow-wrap:anywhere; margin-top:2px }
 .citation mark { background:var(--marker); color:var(--ink); font-weight:600; padding:1px 2px; border-radius:2px }
 .extra-citation { font-size:14px; color:var(--muted) }

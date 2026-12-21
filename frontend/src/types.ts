@@ -10,7 +10,7 @@ export type Summary = Pick<Offer, 'id' | 'company' | 'position' | 'city' | 'vers
   total: number; open: number; reviewing: boolean; unread: number
 }
 export type Status = 'DIFF' | 'FEE' | 'MISSING' | 'SAME'
-export type Evidence = { value: string; quote: string; highlight: string }
+export type Evidence = { value: string; quote: string; highlight: string; offset: number; caveat: string }
 export type Item = { key: string; label: string; status: Status; summary: string; question: string; evidence: Evidence[] }
 export type Confirmation = { key: string; note: string; updatedAt: number }
 export type Review = {

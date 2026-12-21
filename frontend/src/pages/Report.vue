@@ -163,7 +163,7 @@ function print() { window.print() }
           </template>
         </section>
         <aside v-if="current" class="panel inspector" aria-live="polite">
-          <EvidencePane :key="current.key" :item="current" :confirmation="confirmation" @record="record" @reopen="panel = 'reopen'" />
+          <EvidencePane :key="current.key" :item="current" :offer="details" :confirmation="confirmation" @record="record" @reopen="panel = 'reopen'" />
         </aside>
       </div>
       <div v-else class="panel empty"><FileSearch /><h3>暂未识别到可核对的条款</h3>
@@ -180,7 +180,7 @@ function print() { window.print() }
     </section>
     <PrintReport :report="report" />
     <Sheet v-if="panel === 'detail' && current" :title="current.label" @close="dismiss">
-      <EvidencePane mobile :item="current" :confirmation="confirmation" @record="record" @reopen="panel='reopen'" />
+      <EvidencePane mobile :item="current" :offer="details" :confirmation="confirmation" @record="record" @reopen="panel='reopen'" />
     </Sheet>
     <ShareReview v-if="panel === 'share'" :report="report" :item-key="current?.key || all[0]?.key || ''" @close="dismiss" @sent="sent" />
     <Sheet v-if="panel === 'note' && current" :title="'记录确认结果 · ' + current.label" @close="dismiss">
