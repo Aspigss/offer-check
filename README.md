@@ -59,6 +59,10 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/Verify.ps1
 
 集成测试使用本机独立演示库并回滚测试事务。浏览器测试新建自己的虚构记录，结束时删除。不要把验证脚本指向正式环境。
 
+### 重新分发
+
+需要为后续版本生成压缩包时，在已提交的干净仓库里重新运行构建脚本，再用 Python 3.10 或更高版本执行 `python scripts/package_release.py ../release`。目标应为仓库外的新目录。脚本只采用 Git 跟踪的源码和已打包的 JAR，输出 Windows ZIP、Linux 服务包及 SHA-256 清单。可以用 `--guide` 指定额外随 Windows 包附带的本地 PDF。运行应用本身不需要 Python。
+
 ## 演示、设计与部署
 
 | 资料 | 用途 |
